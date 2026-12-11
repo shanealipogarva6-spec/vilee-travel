@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VILEE Story Card – Share your trip</title>
+<meta name="description" content="Make a VILEE Story Card: add your own travel photo, the place name and one line about it, then download or share the card on Instagram and WhatsApp.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,600;0,800;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f1e6;--surface:#fffdf7;--ink:#10243a;--muted:#5a6772;--line:#d9cfb4;--gold:#d4ae4f;--lagoon:#17687a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;line-height:1.5}
+.top{background:var(--ink);border-bottom:5px double var(--gold);padding:14px 20px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+.brand b{font-family:'Playfair Display',Georgia,serif;font-size:26px;letter-spacing:4px}
+.brand i{font-family:'Playfair Display',Georgia,serif;color:var(--gold);font-size:13px}
+.wrap{max-width:1020px;margin:0 auto;padding:26px 20px 50px}
+h1{font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:clamp(30px,6vw,52px);line-height:1.05;letter-spacing:-1px;margin:0 0 10px;max-width:16ch}
+.intro p{color:var(--muted);max-width:52ch;margin:0 0 22px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:760px){.layout{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px;display:grid;gap:12px}
+label{font-weight:700;font-size:14px;display:grid;gap:5px}
+input[type=text],textarea,select{width:100%;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:10px 12px;font:16px 'DM Sans',sans-serif}
+textarea{min-height:76px;resize:vertical}
+input[type=file]{font:14px 'DM Sans',sans-serif}
+input[type=range]{width:100%;accent-color:var(--lagoon)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-weight:400;color:var(--muted);font-size:13px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:12px 18px;font:700 15px 'DM Sans',sans-serif;cursor:pointer}
+.primary{background:var(--gold);color:var(--ink)}
+.ghost{background:transparent;border:1px solid var(--lagoon);color:var(--lagoon)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.preview{position:sticky;top:12px}
+canvas{width:100%;height:auto;display:block;border-radius:6px;border:1px solid var(--line);background:#10243a}
+#msg{min-height:22px;margin-top:10px;color:var(--lagoon);font-size:14px}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:0 20px 30px}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="./"><b>VILEE</b><i>Enjoy Locations</i></a></header>
+<main class="wrap">
+<section class="intro">
+<h1>Share your trip as a Story Card</h1>
+<p>Add your own photo, name the place and write one line about it. Download the card and post it on Instagram or WhatsApp.</p>
+</section>
+<div class="layout">
+<div class="panel">
+<label>Your photo<input id="photo" type="file" accept="image/*"><span class="hint">The photo stays on your device. Nothing is uploaded.</span></label>
+<label>Place name<input id="place" type="text" maxlength="40" value="Rann of Kutch"></label>
+<div class="row">
+<label>City or state<input id="where" type="text" maxlength="30" value="Gujarat"></label>
+<label>Your name<input id="name" type="text" maxlength="24" value="Your name"></label>
+</div>
+<label>One line about this place<textarea id="story" maxlength="140">White salt as far as the eye can see. Go at full moon.</textarea></label>
+<label>Card size
+<select id="size"><option value="1350">Post (4:5)</option><option value="1920">Story (9:16)</option></select></label>
+<div class="row">
+<label>Zoom<input id="zoom" type="range" min="1" max="2.5" step="0.05" value="1"></label>
+<label>Move left or right<input id="px" type="range" min="0" max="1" step="0.01" value="0.5"></label>
+</div>
+<label>Move up or down<input id="py" type="range" min="0" max="1" step="0.01" value="0.5"></label>
+<div class="btns"><button class="primary" id="dl">Download card</button><button class="ghost" id="sh">Share card</button></div>
+</div>
+<div class="preview">
+<canvas id="c" width="1080" height="1350" role="img" aria-label="Preview of your VILEE story card"></canvas>
+<div id="msg" role="status"></div>
+</div>
+</div>
+</main>
+<footer>VILEE – Enjoy Locations</footer>
+<script>
+const $=id=>document.getElementById(id);
+const SITE='shanealipogarva6-spec.github.io/vilee-travel';
+const SERIF='"Playfair Display",Georgia,serif',SANS='"DM Sans",system-ui,sans-serif';
+const GOLD='#d4ae4f',NAVY='#10243a';
+const c=$('c'),x=c.getContext('2d');
+let img=null;
+function wrap(t,font,max,limit){
+ x.font=font;const words=t.split(/\s+/).filter(Boolean),lines=[];let l='';
+ for(const w of words){const n=l?l+' '+w:w;if(x.measureText(n).width>max&&l){lines.push(l);l=w}else l=n}
+ if(l)lines.push(l);
+ if(lines.length>limit){lines.length=limit;lines[limit-1]=lines[limit-1].replace(/\s*\S*$/,'')+'…'}
+ return lines;
+}
+function emblem(cx,cy,s){
+ x.save();x.translate(cx,cy);x.scale(s/64,s/64);
+ x.strokeStyle=GOLD;x.fillStyle=GOLD;
+ x.lineWidth=2;x.beginPath();x.arc(0,0,29,0,Math.PI*2);x.stroke();
+ x.lineWidth=1;x.beginPath();x.arc(0,0,24,0,Math.PI*2);x.stroke();
+ x.beginPath();x.moveTo(0,-23);x.lineTo(5,0);x.lineTo(0,23);x.lineTo(-5,0);x.closePath();x.fill();
+ x.lineWidth=1.5;x.beginPath();x.moveTo(-23,0);x.lineTo(0,-5);x.lineTo(23,0);x.lineTo(0,5);x.closePath();x.stroke();
+ x.fillStyle=NAVY;x.beginPath();x.arc(0,0,3,0,Math.PI*2);x.fill();
+ x.restore();
+}
+function draw(){
+ const W=c.width,H=c.height,P=96;
+ let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a8da0');g.addColorStop(1,NAVY);
+ x.fillStyle=g;x.fillRect(0,0,W,H);
+ if(img){
+  const z=+$('zoom').value,s=Math.max(W/img.width,H/img.height)*z,w=img.width*s,h=img.height*s;
+  x.drawImage(img,(W-w)*+$('px').value,(H-h)*+$('py').value,w,h);
+ }else{
+  x.fillStyle='rgba(255,255,255,.7)';x.font='500 36px '+SANS;x.textAlign='center';
+  x.fillText('Add your photo to see it here',W/2,H*0.36);x.textAlign='left';
+ }
+ g=x.createLinearGradient(0,0,0,H*0.22);g.addColorStop(0,'rgba(10,30,50,.65)');g.addColorStop(1,'rgba(10,30,50,0)');
+ x.fillStyle=g;x.fillRect(0,0,W,H*0.22);
+ g=x.createLinearGradient(0,H*0.4,0,H);g.addColorStop(0,'rgba(10,30,50,0)');g.addColorStop(0.55,'rgba(10,30,50,.78)');g.addColorStop(1,'rgba(10,30,50,.95)');
+ x.fillStyle=g;x.fillRect(0,H*0.4,W,H*0.6);
+ x.strokeStyle=GOLD;x.lineWidth=4;x.strokeRect(34,34,W-68,H-68);
+ x.lineWidth=1.5;x.strokeRect(46,46,W-92,H-92);
+ emblem(P+34,P+22,68);
+ x.textBaseline='alphabetic';x.fillStyle='#fff';x.font='800 46px '+SERIF;
+ if('letterSpacing' in x)x.letterSpacing='6px';
+ x.fillText('VILEE',P+86,P+30);
+ if('letterSpacing' in x)x.letterSpacing='0px';
+ x.fillStyle=GOLD;x.font='italic 500 24px '+SERIF;x.fillText('Enjoy Locations',P+88,P+60);
+ const place=$('place').value.trim()||'Your place',where=$('where').value.trim(),story=$('story').value.trim(),name=$('name').value.trim();
+ const maxW=W-P*2;
+ const yAuthor=H-170;
+ let yQ=yAuthor-64;
+ const q=story?wrap('“'+story+'”','italic 500 42px '+SERIF,maxW,5):[];
+ const firstQ=yQ-(Math.max(q.length,1)-1)*58;
+ const yLoc=firstQ-(q.length?84:0);
+ const pl=wrap(place,'800 84px '+SERIF,maxW,2);
+ const lastP=yLoc-(where?66:0);
+ pl.forEach((t,i)=>{x.fillStyle='#fff';x.font='800 84px '+SERIF;x.fillText(t,P,lastP-(pl.length-1-i)*92)});
+ if(where){x.fillStyle=GOLD;x.font='700 34px '+SANS;x.fillText(where,P,yLoc)}
+ q.forEach((t,i)=>{x.fillStyle='rgba(255,255,255,.94)';x.font='italic 500 42px '+SERIF;x.fillText(t,P,firstQ+i*58)});
+ if(name){x.fillStyle=GOLD;x.font='700 32px '+SANS;x.fillText('– '+name,P,yAuthor)}
+ x.fillStyle=GOLD;x.fillRect(P,H-132,W-P*2,2);
+ x.fillStyle='rgba(255,255,255,.85)';x.font='500 26px '+SANS;x.fillText(SITE,P,H-90);
+}
+function msg(t){$('msg').textContent=t}
+function blob(){return new Promise(r=>c.toBlob(r,'image/png'))}
+function save(b){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='vilee-story-card.png';document.body.appendChild(a);a.click();a.remove()}
+$('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{img=i;draw()};i.src=URL.createObjectURL(f)};
+['place','where','name','story','zoom','px','py'].forEach(id=>$(id).addEventListener('input',draw));
+$('size').onchange=()=>{c.height=+$('size').value;draw()};
+$('dl').onclick=async()=>{save(await blob());msg('Card downloaded. Post it on Instagram or WhatsApp and tag VILEE.')};
+$('sh').onclick=async()=>{
+ const b=await blob(),f=new File([b],'vilee-story-card.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){
+  try{await navigator.share({files:[f],text:'My trip on VILEE – Enjoy Locations: https://'+SITE+'/'});msg('Shared.')}catch(e){msg('Sharing was cancelled.')}
+ }else{save(b);msg('Sharing is not supported on this device, so the card was downloaded. Post it from your gallery.')}
+};
+draw();
+Promise.all([document.fonts.load('800 84px "Playfair Display"'),document.fonts.load('italic 500 42px "Playfair Display"'),document.fonts.load('700 34px "DM Sans"')]).then(draw).catch(()=>{});
+</script>
+</body>
+</html>
