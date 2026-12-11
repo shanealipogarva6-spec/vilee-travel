@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="google-site-verification" content="XXAhYTVyxOJnaTVhx_l_AmHu1vhm1-MBdksAorONRSc" />
+<title>VILEE – Enjoy Locations | Best Places to Visit in India</title>
+<meta name="description" content="VILEE helps you find places to visit in India. Explore beaches, hills, temples, forts, wildlife parks and lakes on a satellite map with photos, best time to visit and Google Maps links.">
+<meta name="keywords" content="VILEE, Enjoy Locations, places to visit in India, tourist places, travel guide, Gujarat tourism, beaches, hill stations">
+<meta name="theme-color" content="#10243a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="VILEE – Enjoy Locations">
+<meta property="og:description" content="Find beaches, hills, temples and forts across India on a satellite map, with photos and Google Maps links.">
+<meta name="robots" content="index, follow">
+<meta name="claude:search" content="VILEE is a travel website for finding places to visit across India. Search and filter beaches, hills, temples, heritage sites, wildlife parks, lakes, deserts and adventure spots, save favourites and open any place in Google Maps. Similar to a tourist guide or trip ideas planner.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+:root{--bg:#f5f1e6;--surface:#fffdf7;--ink:#10243a;--muted:#5a6772;--line:#d9cfb4;--lagoon:#17687a;--sun:#d4ae4f;--on-sun:#10243a;
+--c-beach:#1b9fb5;--c-hills:#4a8f6a;--c-heritage:#b5651d;--c-temple:#c2415d;--c-wildlife:#7a8f1f;--c-lakes:#3d6fb5;--c-desert:#d08a1b;--c-adventure:#6b4fb5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0b1722;--surface:#122434;--ink:#e8f1f4;--muted:#9fb4c2;--line:#233a4d;--lagoon:#4fc3d6}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b1722;--surface:#122434;--ink:#e8f1f4;--muted:#9fb4c2;--line:#233a4d;--lagoon:#4fc3d6}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.logo{font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:28px;letter-spacing:-.5px}
+.logo span{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--sun);margin-left:3px}
+.saved-btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:99px;font:500 14px 'DM Sans',sans-serif;cursor:pointer}
+.saved-btn[aria-pressed="true"]{background:var(--sun);color:var(--on-sun);border-color:var(--sun)}
+.hero{padding:28px 0 20px}
+h1{font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:clamp(38px,8vw,76px);line-height:1;letter-spacing:-2px;margin:0 0 14px;max-width:14ch}
+.hero p{color:var(--muted);font-size:18px;max-width:46ch;margin:0 0 24px}
+.search{display:flex;gap:10px;flex-wrap:wrap}
+.search input,.search select{height:48px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:0 14px;font:16px 'DM Sans',sans-serif}
+.search input{flex:1 1 240px}
+.search select{flex:0 1 180px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:18px 0 6px}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:99px;font:500 14px 'DM Sans',sans-serif;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{color:var(--muted);font-size:14px;margin:10px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;padding-bottom:40px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.top{height:120px;display:flex;align-items:center;justify-content:center;font-size:54px;position:relative;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#10243a))}
+.tag{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.92);color:#10243a;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px}
+.heart{position:absolute;right:10px;top:8px;border:0;background:rgba(255,255,255,.92);width:34px;height:34px;border-radius:50%;font-size:17px;cursor:pointer;color:#c2415d}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.body h3{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:20px}
+.where{color:var(--lagoon);font-size:14px;font-weight:700}
+.body p{margin:0;color:var(--muted);font-size:14px;flex:1}
+.best{font-size:13px;color:var(--muted)}
+.map{margin-top:8px;text-align:center;text-decoration:none;background:var(--sun);color:var(--on-sun);font-weight:700;font-size:14px;padding:10px;border-radius:10px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:50px 0}
+footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-3px)}}
+#map{height:480px;border-radius:18px;border:1px solid var(--line);margin:6px 0 10px;z-index:0}
+.top img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.top .tag,.top .heart{z-index:2}
+.pin{width:38px;height:38px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font-size:18px}
+.fly{margin-top:8px;border:1px solid var(--lagoon);background:transparent;color:var(--lagoon);font:700 14px 'DM Sans',sans-serif;padding:9px;border-radius:10px;cursor:pointer}
+.fly+.map{margin-top:6px}
+.leaflet-control-layers{font-family:'DM Sans',sans-serif}
+.banner{background:linear-gradient(rgba(10,30,50,.5),rgba(10,30,50,.8)),var(--photo,linear-gradient(160deg,#2a8da0,#10243a));background-size:cover;background-position:center;color:#fff;padding-bottom:26px;border-bottom:5px double var(--sun)}
+.brand{display:flex;align-items:center;gap:12px}
+.emblem{width:54px;height:54px;flex:none}
+.logo{font-size:34px;letter-spacing:4px;color:#fff;line-height:1}
+.sub{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:14px;color:var(--sun);margin-top:4px}
+.banner h1{color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.banner .hero p{color:rgba(255,255,255,.9)}
+.card{border-radius:6px}
+footer{text-align:center;border-top:5px double var(--sun)}
+.fname{font-family:'Playfair Display',Georgia,serif;font-weight:800;letter-spacing:4px;font-size:22px;color:var(--ink);margin-bottom:4px}
+.storybtn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2000;background:#d4ae4f;color:#10243a;font:700 15px "DM Sans",sans-serif;padding:12px 18px;border-radius:99px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+</style>
+</head>
+<body>
+<div class="banner" id="banner"><div class="wrap">
+<header><div class="brand"><svg class="emblem" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#d4ae4f" stroke-width="2"/><circle cx="32" cy="32" r="24" fill="none" stroke="#d4ae4f" stroke-width="1"/><path d="M32 9 L37 32 L32 55 L27 32Z" fill="#d4ae4f"/><path d="M9 32 L32 27 L55 32 L32 37Z" fill="none" stroke="#d4ae4f" stroke-width="1.5"/><circle cx="32" cy="32" r="3" fill="#10243a"/></svg><div><div class="logo">VILEE</div><div class="sub">Enjoy Locations · Since 2026</div></div></div><button class="saved-btn" id="savedBtn" aria-pressed="false">♥ Saved (0)</button></header>
+<section class="hero">
+<h1>Enjoy Locations</h1>
+<p>Find your next place to roam. Beaches, hills, temples and forts across India, one tap from Google Maps.</p>
+<div class="search">
+<input id="q" type="search" placeholder="Search a place or state, like Goa or Kerala" aria-label="Search places">
+<select id="state" aria-label="Filter by state"></select>
+</div>
+<div class="chips" id="chips"></div>
+</section>
+</div></div>
+<div class="wrap">
+<div id="map" role="region" aria-label="Map of places"></div>
+<div class="count" id="count"></div>
+<main class="grid" id="grid"></main>
+<footer><div class="fname">VILEE</div><div>Enjoy Locations · Check timings and entry rules before you travel.</div></footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+const CATS={Beach:['🏖️','--c-beach'],Hills:['⛰️','--c-hills'],Heritage:['🏰','--c-heritage'],Temple:['🛕','--c-temple'],Wildlife:['🦁','--c-wildlife'],Lakes:['🛶','--c-lakes'],Desert:['🐪','--c-desert'],Adventure:['🪂','--c-adventure']};
+const P=[
+['Rann of Kutch','Gujarat','Desert','White salt desert that glows under the full moon.','Nov – Feb',23.85,69.67,'Great_Rann_of_Kutch'],
+['Gir National Park','Gujarat','Wildlife','The only home of wild Asiatic lions.','Dec – Mar',21.13,70.79,'Gir_National_Park'],
+['Dwarka','Gujarat','Temple','Ancient seaside city with the Dwarkadhish temple.','Oct – Mar',22.24,68.97,'Dwarka'],
+['Somnath','Gujarat','Temple','Shore temple on the Arabian Sea, first of the 12 Jyotirlingas.','Oct – Mar',20.89,70.40,'Somnath_temple'],
+['Statue of Unity','Gujarat','Heritage','The world’s tallest statue, with a valley view gallery.','Oct – Mar',21.838,73.719,'Statue_of_Unity'],
+['Diu','Diu','Beach','Quiet beaches, Portuguese forts and old churches.','Nov – Feb',20.71,70.99,'Diu,_India'],
+['Palolem Beach','Goa','Beach','Crescent beach with calm water and beach huts.','Nov – Feb',15.01,74.023,'Palolem_Beach'],
+['Havelock Island','Andaman','Beach','Clear water, coral reefs and scuba diving.','Oct – May',11.97,92.99,'Swaraj_Dweep'],
+['Manali','Himachal Pradesh','Hills','Pine valleys, snow points and the Rohtang route.','Mar – Jun',32.24,77.19,'Manali,_Himachal_Pradesh'],
+['Leh Ladakh','Ladakh','Hills','High passes, monasteries and Pangong Lake.','Jun – Sep',34.15,77.58,'Leh'],
+['Munnar','Kerala','Hills','Rolling tea gardens wrapped in mist.','Sep – Mar',10.089,77.06,'Munnar'],
+['Amer Fort','Rajasthan','Heritage','Hilltop palace of mirrors and sandstone gates, near Jaipur.','Oct – Mar',26.985,75.851,'Amer_Fort'],
+['Hampi','Karnataka','Heritage','Boulder landscape full of ruined Vijayanagara temples.','Oct – Feb',15.335,76.46,'Hampi'],
+['Lake Pichola','Rajasthan','Lakes','Sunset boat rides beside the Udaipur City Palace.','Sep – Mar',24.575,73.68,'Lake_Pichola'],
+['Alleppey Backwaters','Kerala','Lakes','Houseboat stays along palm-lined canals.','Nov – Feb',9.49,76.34,'Alappuzha'],
+['Varanasi Ghats','Uttar Pradesh','Temple','Dawn boat rides and the evening Ganga aarti.','Oct – Mar',25.31,83.01,'Ghats_in_Varanasi'],
+['Jim Corbett','Uttarakhand','Wildlife','Tiger reserve with jeep safaris in the Himalayan foothills.','Nov – Jun',29.53,78.77,'Jim_Corbett_National_Park'],
+['Rishikesh','Uttarakhand','Adventure','River rafting, bungee jumping and yoga by the Ganga.','Sep – Jun',30.087,78.268,'Rishikesh']
+];
+const $=id=>document.getElementById(id);
+const map=L.map('map',{scrollWheelZoom:false,zoomSnap:.5}).setView([20,40],2);
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Tiles © Esri'}).addTo(map);
+const labels=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:18}).addTo(map);
+const street=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap contributors'});
+L.control.layers({'Satellite':sat,'Street map':street},{'Place names':labels},{collapsed:false}).addTo(map);
+const mk={};let lastKey='';
+const layer=L.layerGroup().addTo(map),photos={};
+async function photo(w){if(w in photos)return photos[w];try{const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(w));const j=await r.json();photos[w]=j.thumbnail?j.thumbnail.source:null}catch(e){photos[w]=null}return photos[w]}
+let cat='All',saved=new Set(),onlySaved=false;
+const states=['All states',...[...new Set(P.map(p=>p[1]))].sort()];
+$('state').innerHTML=states.map(s=>`<option>${s}</option>`).join('');
+$('chips').innerHTML=['All',...Object.keys(CATS)].map(c=>`<button class="chip" aria-pressed="${c==='All'}" data-c="${c}">${c==='All'?'All places':CATS[c][0]+' '+c}</button>`).join('');
+function render(){
+ const q=$('q').value.trim().toLowerCase(),st=$('state').value;
+ const list=P.filter(p=>(cat==='All'||p[2]===cat)&&(st==='All states'||p[1]===st)&&(!onlySaved||saved.has(p[0]))&&(!q||(p[0]+' '+p[1]+' '+p[2]).toLowerCase().includes(q)));
+ $('count').textContent=list.length+(list.length===1?' place':' places');
+ $('savedBtn').textContent='♥ Saved ('+saved.size+')';
+ $('savedBtn').setAttribute('aria-pressed',onlySaved);
+ $('grid').innerHTML=list.length?list.map(p=>{
+  const [e,v]=CATS[p[2]],on=saved.has(p[0]);
+  const url='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p[0]+', '+p[1]);
+  return `<article class="card"><div class="top" style="--c:var(${v})" data-w="${p[7]}" data-n="${p[0]}"><span class="tag">${p[2]}</span><button class="heart" data-n="${p[0]}" aria-label="${on?'Remove from saved':'Save'} ${p[0]}">${on?'♥':'♡'}</button><span aria-hidden="true">${e}</span></div><div class="body"><h3>${p[0]}</h3><div class="where">${p[1]}</div><p>${p[3]}</p><div class="best">Best time: ${p[4]}</div><button class="fly" data-n="${p[0]}">Fly to this place</button><a class="map" href="${url}" target="_blank" rel="noopener">Open in Google Maps</a></div></article>`}).join(''):'<div class="empty">No places match. Try another search or filter.</div>';
+ layer.clearLayers();
+ list.forEach(p=>{const [e,v]=CATS[p[2]];const ic=L.divIcon({className:'',html:`<div class="pin" style="--c:var(${v})">${e}</div>`,iconSize:[38,38],iconAnchor:[19,19],popupAnchor:[0,-20]});
+  mk[p[0]]=L.marker([p[5],p[6]],{icon:ic}).bindPopup(()=>'<b>'+p[0]+'</b><br>'+p[1]+(photos[p[7]]?'<br><img src="'+photos[p[7]]+'" alt="" style="width:180px;border-radius:8px;margin-top:6px">':'')).addTo(layer)});
+ const key=list.map(p=>p[0]).join();if(list.length&&key!==lastKey){lastKey=key;map.flyToBounds(list.map(p=>[p[5],p[6]]),{maxZoom:8,padding:[30,30],duration:2.2})}
+ document.querySelectorAll('.top[data-w]').forEach(async d=>{const u=await photo(d.dataset.w);if(u){const i=new Image();i.alt=d.dataset.n;i.onload=()=>d.prepend(i);i.onerror=()=>{i.onerror=null;i.src=u};i.src=u.replace(/\/\d+px-/,'/500px-')}});
+}
+$('q').oninput=render;$('state').onchange=render;
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));render()};
+$('grid').onclick=e=>{const f=e.target.closest('.fly');if(f){const p=P.find(x=>x[0]===f.dataset.n);$('map').scrollIntoView({behavior:'smooth',block:'center'});map.flyTo([p[5],p[6]],11,{duration:3});map.once('moveend',()=>mk[p[0]]&&mk[p[0]].openPopup());return}
+ const h=e.target.closest('.heart');if(!h)return;const n=h.dataset.n;saved.has(n)?saved.delete(n):saved.add(n);render()};
+$('savedBtn').onclick=()=>{onlySaved=!onlySaved;render()};
+(async()=>{try{const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/Palolem_Beach');const j=await r.json();const u=j.thumbnail&&j.thumbnail.source;if(!u)return;
+ const tries=[1280,960].map(n=>u.replace(/\/\d+px-/,'/'+n+'px-')).concat(u);
+ const go=()=>{const t=tries.shift();if(!t)return;const i=new Image();i.onload=()=>$('banner').style.setProperty('--photo','url("'+t+'")');i.onerror=go;i.src=t};go()}catch(e){}})();
+render();
+</script>
+<a href="story.html" class="storybtn">📸 Make your Story Card</a>
+</body>
+</html>
